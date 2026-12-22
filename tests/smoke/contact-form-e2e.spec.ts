@@ -72,6 +72,42 @@ test("a visitor submission reaches ingest without testMode", async ({ page }, in
   expect(bodies[0]).not.toHaveProperty("testMode");
 });
 
+// Accessible names. The fields show placeholders only, which a screen reader or
+// voice control cannot rely on, and the menu button is an icon with no text
+// (axe: button-name, critical). `aria-label` names them without changing what
+// anyone sees.
+test("the four contact fields and the menu button have accessible names", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+  await page.goto("/contact");
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  await expect(page.getByLabel("Your name")).toBeVisible();
+  await expect(page.getByLabel("Your email address")).toBeVisible();
+  await expect(page.getByLabel("Subject", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Your message")).toBeVisible();
+  await expect(page.getByLabel("Your name")).toHaveAttribute("autocomplete", "name");
+  await expect(page.getByLabel("Your email address")).toHaveAttribute("autocomplete", "email");
+});
+
+// A failed submission shows an overlay; without role="alert" a screen reader is
+// told nothing. The 502 is answered by the test, so no request leaves the page.
+// This checks the role in the DOM, which is what Playwright computes; it does
+// not run a screen reader.
+test("a failed submission shows its error in a role=alert", async ({ page }) => {
+  let answered = 0;
+  await page.route("**/api/forms", (route) => {
+    answered += 1;
+    return route.fulfill({ status: 502, contentType: "application/json", body: '{"ok":false}' });
+  });
+  await page.goto("/contact");
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  await page.locator('button[type="submit"]').first().click();
+  await expect(page.getByRole("alert")).toContainText("Something went wrong");
+  expect(answered).toBe(1);
+});
+
 test("/health declares forms.testMode, which lets the fleet probe submit", async ({ request }) => {
   const res = await request.get("/health");
   expect(res.ok()).toBe(true);
