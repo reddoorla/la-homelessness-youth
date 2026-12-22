@@ -579,6 +579,7 @@
     <button
       class="lg:hidden text-light-pink hover:text-pink bump"
       onclick={() => (isMobileNavActive = true)}
+      aria-label="Open menu"
     >
       <Menu size={24} />
     </button>
@@ -654,15 +655,20 @@
     <div class="flex flex-col items-center justify-center gap-20 p-12 pb-24">
       {#if !isEmailSent}
         {#if isEmailFailed}
-          <button
-            class="z-10 absolute flex flex-col items-center justify-center top-2 border-pink border-4 rounded-sm bg-help-dark"
-            onclick={() => (isEmailFailed = false)}
-            transition:fade
-          >
-            <h2 class="h-as-h5 text-night p-8">
-              Something went wrong. Please fill all fields and retry.
-            </h2>
-          </button>
+          <!-- role="alert" announces the failure to a screen reader. It sits on a
+               wrapper because ARIA does not allow that role on a <button>, and the
+               wrapper is `contents` so it adds no box and nothing moves. -->
+          <div role="alert" class="contents">
+            <button
+              class="z-10 absolute flex flex-col items-center justify-center top-2 border-pink border-4 rounded-sm bg-help-dark"
+              onclick={() => (isEmailFailed = false)}
+              transition:fade
+            >
+              <h2 class="h-as-h5 text-night p-8">
+                Something went wrong. Please fill all fields and retry.
+              </h2>
+            </button>
+          </div>
         {/if}
         <form
           class="w-full flex flex-col gap-8 max-w-[600px]"
@@ -686,6 +692,8 @@
             type="text"
             name="name"
             placeholder="Your Name"
+            aria-label="Your name"
+            autocomplete="name"
             class="p-3 rounded-sm"
             bind:value={suggestionName}
           />
@@ -693,6 +701,8 @@
             type="email"
             name="email"
             placeholder="Your Email Address"
+            aria-label="Your email address"
+            autocomplete="email"
             class="p-3 rounded-sm"
             bind:value={suggestionEmail}
           />
@@ -700,6 +710,7 @@
             type="text"
             name="subject"
             placeholder="Subject"
+            aria-label="Subject"
             class="p-3 rounded-sm"
             bind:value={suggestionSubject}
           />
@@ -708,6 +719,7 @@
             name="message"
             class="w-full h-48 p-3 rounded-sm"
             placeholder="Your Message"
+            aria-label="Your message"
             bind:value={suggestionMessage}></textarea>
 
           <button type="submit" class="flex flex-row gap-3" id="submitButton">
