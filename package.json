@@ -15,7 +15,7 @@
     "test:smoke": "playwright install chromium && playwright test"
   },
   "type": "module",
-  "packageManager": "pnpm@12.5.1",
+  "packageManager": "pnpm@12.10.0",
   "engines": {
     "node": ">=20"
   },
