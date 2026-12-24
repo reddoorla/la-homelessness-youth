@@ -51,6 +51,24 @@ for (const route of smokeRoutes) {
   });
 }
 
+// netlify.toml's [[headers]] reach only CDN-served files, and every route here is
+// rendered by the SvelteKit function, so src/hooks.server.ts sets the same
+// headers on rendered responses. Without the hook a page can be framed by any
+// origin. `/health` is an endpoint, not a page, and `/does-not-exist` covers
+// the error path; the hook wraps both.
+for (const path of [...smokeRoutes.map((r) => r.path), "/health", "/does-not-exist"]) {
+  test(`${path} is served with the security headers netlify.toml declares`, async ({ request }) => {
+    const headers = (await request.get(path)).headers();
+    expect(headers["x-frame-options"]).toBe("SAMEORIGIN");
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(headers["permissions-policy"]).toBe(
+      "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    );
+    expect(headers["cross-origin-opener-policy"]).toBe("same-origin");
+  });
+}
+
 test("404 page renders the custom error component", async ({ page }) => {
   // The browser logs a top-level "Failed to load resource: 404" for the page
   // itself — expected on a 404 route, not a bug. Allow it here.
