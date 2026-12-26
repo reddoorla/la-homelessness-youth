@@ -75,6 +75,7 @@
   let isEmailSent = $state(false);
   let isEmailSending = $state(false);
   let isEmailFailed = $state(false);
+  let submitAttempt = $state(0);
 
   // Honeypot: a real user never fills this; a filled value is screened as a bot
   // by the central ingest endpoint.
@@ -95,6 +96,7 @@
     isEmailSending = true;
     isEmailSent = false;
     isEmailFailed = false;
+    submitAttempt += 1;
 
     try {
       const response = await fetch("/api/forms", {
@@ -652,24 +654,37 @@
       ? 'visible translate-x-0 opacity-100'
       : 'invisible -translate-x-full opacity-0'}"
   >
+    <!-- Announces the thank-you. It is always here, empty until a send succeeds,
+         because screen readers often skip a live region that arrives already filled.
+         Not role="status": the form-e2e probe waits for the first visible one, and
+         Playwright counts an sr-only box as visible. -->
+    <p class="sr-only" aria-live="polite" data-testid="sent-announcement">
+      {isEmailSent
+        ? "Thank you! We appreciate your feedback. We'll get back to you as soon as we can."
+        : ""}
+    </p>
     <div class="flex flex-col items-center justify-center gap-20 p-12 pb-24">
       {#if !isEmailSent}
-        {#if isEmailFailed}
-          <!-- role="alert" announces the failure to a screen reader. It sits on a
-               wrapper because ARIA does not allow that role on a <button>, and the
-               wrapper is `contents` so it adds no box and nothing moves. -->
-          <div role="alert" class="contents">
-            <button
-              class="z-10 absolute flex flex-col items-center justify-center top-2 border-pink border-4 rounded-sm bg-help-dark"
-              onclick={() => (isEmailFailed = false)}
-              transition:fade
-            >
-              <h2 class="h-as-h5 text-night p-8">
-                Something went wrong. Please fill all fields and retry.
-              </h2>
-            </button>
-          </div>
-        {/if}
+        <!-- Keyed on the submit, so a second failure during the first one's 400 ms fade
+             gets a new role="alert" node, which a screen reader announces. -->
+        {#key submitAttempt}
+          {#if isEmailFailed}
+            <!-- role="alert" announces the failure to a screen reader. It sits on a
+                 wrapper because ARIA does not allow that role on a <button>, and the
+                 wrapper is `contents` so it adds no box and nothing moves. -->
+            <div role="alert" class="contents">
+              <button
+                class="z-10 absolute flex flex-col items-center justify-center top-2 border-pink border-4 rounded-sm bg-help-dark"
+                onclick={() => (isEmailFailed = false)}
+                transition:fade
+              >
+                <h2 class="h-as-h5 text-night p-8">
+                  Something went wrong. Please fill all fields and retry.
+                </h2>
+              </button>
+            </div>
+          {/if}
+        {/key}
         <form
           class="w-full flex flex-col gap-8 max-w-[600px]"
           name="contact"
@@ -800,7 +815,7 @@
             href="tel:988"
             class="flex flex-row items-center justify-center transition bump gap-3"
           >
-            <div class="btn-text text-light-pink hover:text-pink transition-colors">CALL 988</div>
+            <div class="btn-text text-dark-pink hover:text-night transition-colors">CALL 988</div>
             <img class="h-6" src={lifePreserver} alt="life preserver" />
           </a>
 
@@ -833,7 +848,7 @@
             href="tel:211"
             class="flex flex-row items-center justify-center transition bump gap-3"
           >
-            <div class="btn-text text-light-pink hover:text-pink transition-colors">CALL 211</div>
+            <div class="btn-text text-dark-pink hover:text-night transition-colors">CALL 211</div>
             <img class="h-6" src={lifePreserver} alt="life preserver" />
           </a>
 
