@@ -81,7 +81,7 @@ test("the whole site asks search engines not to index it, and lets them read tha
   }
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
-  expect(await robots.text()).not.toMatch(/^\s*disallow:\s*\S/im);
+  expect(await robots.text()).not.toMatch(/^[ \t]*disallow:[ \t]*\S/im);
   // Files the CDN serves get their headers from netlify.toml instead.
   expect(readFileSync("netlify.toml", "utf8")).toMatch(/^\s*X-Robots-Tag = "noindex"$/m);
 });
