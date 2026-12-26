@@ -140,3 +140,9 @@ The CALL 988 and CALL 211 labels in the help modal were `light-pink` #dc90b8 on 
 Two screen-reader gaps in the contact form. The thank-you's `role="status"` block arrives together with its text, which screen readers often skip, so the modal now also holds an empty `aria-live="polite"` region from the start and fills it on success. It is not `role="status"`, because the fleet's form-e2e probe waits for the first visible one and Playwright counts an `sr-only` box as visible. And a second failure inside the overlay's 400 ms fade reused the same alert node; the overlay is now keyed on the submit, so each attempt that fails inserts a new one. The one visible difference is that on a resubmit the old overlay goes at once instead of fading. No screen reader was run.
 
 Mutations, each put back and seen red: 988's old resting colour and 211's old hover colour; the key removed; the live region mounted together with its text; the noindex header removed from the hook.
+
+## 2026-12-26 — The frames nobody can see no longer take keyboard focus (`claude/issue-cleanup-16-focus`, into `staging`)
+
+All six home-page frames are in the page at once, five of them moved off-screen by a transform, and a moved element keeps its place in the tab order. So Tab on frame 1 went through every link and button of the other five, with nothing to show where focus was. `Panel.svelte` now sets `inert` on every frame but the current one: the change reddoorla/la-homelessness-initiative#124 made for its #75, which this copy of the component had not had. Nothing moves or changes colour.
+
+`tests/smoke/panels.spec.ts` is new and comes from that site. It is red without `inert`, and it also goes to frame 6 and focuses a link there, so a frame left inert for good would fail too.
