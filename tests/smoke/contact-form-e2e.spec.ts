@@ -18,6 +18,10 @@ test.describe.configure({ timeout: 90_000 });
 async function fillAndSubmit(page: Page, marker: string, { probe }: { probe: boolean }) {
   await page.goto("/contact");
   await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  await fillAndSubmitHere(page, marker, { probe });
+}
+
+async function fillAndSubmitHere(page: Page, marker: string, { probe } = { probe: false }) {
   const form = page.locator("form").first();
   if (probe) {
     await form.evaluate((f) => {
@@ -106,6 +110,45 @@ test("a failed submission shows its error in a role=alert", async ({ page }) => 
   await page.locator('button[type="submit"]').first().click();
   await expect(page.getByRole("alert")).toContainText("Something went wrong");
   expect(answered).toBe(1);
+});
+
+// A live region that arrives already filled is often not read out, so the page
+// carries an empty one from the start and fills it on success (THANK YOU, #38).
+test("the thank-you is announced by a live region that was there before it", async ({
+  page,
+}, info) => {
+  await page.goto("/contact");
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  const region = page.getByTestId("sent-announcement");
+  await expect(region).toHaveAttribute("aria-live", "polite");
+  await expect(region).toHaveText("");
+  // The fleet probe waits for the first role=status, so none may exist yet.
+  await expect(page.locator('[role="status"]')).toHaveCount(0);
+  await region.evaluate((el) => el.setAttribute("data-same-node", ""));
+  await fillAndSubmitHere(page, attemptMarker("announce", info));
+  await expect(region).toContainText("Thank you!");
+  await expect(region).toHaveAttribute("data-same-node", "");
+});
+
+// A second failure inside the overlay's 400 ms fade must insert a new alert:
+// reusing the node changes nothing a screen reader can announce.
+test("a second quick failure shows a new role=alert node", async ({ page }) => {
+  await page.route("**/api/forms", (route) =>
+    route.fulfill({ status: 502, contentType: "application/json", body: '{"ok":false}' }),
+  );
+  await page.goto("/contact");
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  const alert = page.getByRole("alert");
+  // Submitted from the page, not by a click: the overlay covers part of the form.
+  const submit = () =>
+    page.locator("#contact-form").evaluate((f) => (f as HTMLFormElement).requestSubmit());
+  await submit();
+  await expect(alert).toContainText("Something went wrong");
+  await alert.evaluate((el) => el.setAttribute("data-first-failure", ""));
+  await submit();
+  await expect(alert).toHaveCount(1);
+  await expect(alert).toContainText("Something went wrong");
+  await expect(alert).not.toHaveAttribute("data-first-failure", "");
 });
 
 test("/health declares forms.testMode, which lets the fleet probe submit", async ({ request }) => {
