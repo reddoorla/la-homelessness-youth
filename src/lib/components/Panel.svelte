@@ -14,7 +14,10 @@
   const axis = $derived(horizontal ? "x" : "y");
 </script>
 
+<!-- `inert` while off-screen: a translated panel is still in the tab order, so without
+     it Tab from frame 1 walks through every link in the frames nobody can see. -->
 <div
+  inert={frame !== $activeFrame}
   class="panel w-screen h-screen absolute transition-all duration-1000 top-0 left-0 bg-{$bgColor} {klass} {frame >
   $activeFrame
     ? 'translate-' + axis + '-full'

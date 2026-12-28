@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test, expect, type Page, type ConsoleMessage } from "@playwright/test";
 import { smokeRoutes } from "./routes";
 
@@ -68,6 +69,22 @@ for (const path of [...smokeRoutes.map((r) => r.path), "/health", "/does-not-exi
     expect(headers["cross-origin-opener-policy"]).toBe("same-origin");
   });
 }
+
+// Hidden from search until someone names a launch date (src/hooks.server.ts).
+// Delete this test with the header. The robots.txt half matters: a crawler that
+// may not fetch the page never reads its noindex.
+test("the whole site asks search engines not to index it, and lets them read that", async ({
+  request,
+}) => {
+  for (const path of ["/", "/health", "/does-not-exist"]) {
+    expect((await request.get(path)).headers()["x-robots-tag"], path).toBe("noindex");
+  }
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).not.toMatch(/^[ \t]*disallow:[ \t]*\S/im);
+  // Files the CDN serves get their headers from netlify.toml instead.
+  expect(readFileSync("netlify.toml", "utf8")).toMatch(/^\s*X-Robots-Tag = "noindex"$/m);
+});
 
 test("404 page renders the custom error component", async ({ page }) => {
   // The browser logs a top-level "Failed to load resource: 404" for the page

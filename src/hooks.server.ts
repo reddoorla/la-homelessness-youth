@@ -19,6 +19,11 @@ const SECURITY_HEADERS: Record<string, string> = {
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
   "Cross-Origin-Opener-Policy": "same-origin",
+  // Hidden from search until someone names a launch date (the operator,
+  // 2026-12-23). To launch, delete this line, its twin in netlify.toml and the
+  // test in tests/smoke/pages.spec.ts. robots.txt must keep allowing the crawl:
+  // a page Google may not fetch is one whose noindex it never reads.
+  "X-Robots-Tag": "noindex",
 };
 
 export const handle: Handle = async ({ event, resolve }) => {

@@ -130,3 +130,25 @@ Proof of no visible change: screenshots of the header strip, the open form and t
 `tests/smoke/contact-form-e2e.spec.ts` gains two tests: the names (the menu button by role and name at 390 wide, the fields by label, the two `autocomplete` values), and a submission answered with a 502 by the test that expects `role="alert"` to hold "Something went wrong". Mutations, run on la-homelessness-youth, whose `+page.svelte` diff is identical line for line: one field's `aria-label` removed, the names test goes red; the menu button's removed, the same test goes red; `role="alert"` removed, the alert test goes red. Axe on the deploy preview at 900 and 390 (raw output in the same evidence folder): `button-name` 0 violations; `nested-interactive` still 14 nodes, untouched here.
 
 Left alone on purpose, because each is visible or not settled: `required` on the fields, the error sentence (it says "fill all fields" for every failure, including our own), placeholder contrast (1.72:1), and the THANK YOU announcement (#38).
+
+## 2026-12-26 — Hidden from search, CALL 988 and CALL 211 are readable, form results are announced (`claude/issue-cleanup-16`, into `staging`; closes #38, #81)
+
+The operator's answer Q25 (reddoor-workspace `decisions/2026-12-23-1643-reddoor-wide-review-answers.md`) keeps this site hidden until someone names a launch date. `X-Robots-Tag: noindex` now goes out on every response: from `src/hooks.server.ts` for rendered pages and from `netlify.toml` for files the CDN serves, because neither reaches the other's responses. `robots.txt` still allows the crawl on purpose, since a page a crawler may not fetch is one whose noindex it never reads. To launch, delete both lines and their test in `tests/smoke/pages.spec.ts`.
+
+The CALL 988 and CALL 211 labels in the help modal were `light-pink` #dc90b8 on `masthead-pink` #ead4df. Re-measured before the edit: 1.72:1, and 2.92:1 under the pointer. They are now `dark-pink` #76062e, 8.16:1, and `night` #001855 on hover, 11.87:1, both from the existing palette. The modal's own headings use #A82D7D, which would have matched better, but it measures 4.49:1 and so misses the 4.5 target by a hair. The operator approved these two buttons only (reddoor-workspace `decisions/2026-12-26-1721-four-hard-to-read-headlines.md`). The links beside them, "text or chat 988" and "Go to 211LA.org", are the same colour at the same 1.72:1 and were left alone for that reason.
+
+Two screen-reader gaps in the contact form. The thank-you's `role="status"` block arrives together with its text, which screen readers often skip, so the modal now also holds an empty `aria-live="polite"` region from the start and fills it on success. It is not `role="status"`, because the fleet's form-e2e probe waits for the first visible one and Playwright counts an `sr-only` box as visible. And a second failure inside the overlay's 400 ms fade reused the same alert node; the overlay is now keyed on the submit, so each attempt that fails inserts a new one. The one visible difference is that on a resubmit the old overlay goes at once instead of fading. No screen reader was run.
+
+Mutations, each put back and seen red: 988's old resting colour and 211's old hover colour; the key removed; the live region mounted together with its text; the noindex header removed from the hook.
+
+## 2026-12-26 — The frames nobody can see no longer take keyboard focus (`claude/issue-cleanup-16-focus`, into `staging`)
+
+All six home-page frames are in the page at once, five of them moved off-screen by a transform, and a moved element keeps its place in the tab order. So Tab on frame 1 went through every link and button of the other five, with nothing to show where focus was. `Panel.svelte` now sets `inert` on every frame but the current one: the change reddoorla/la-homelessness-initiative#124 made for its #75, which this copy of the component had not had. Nothing moves or changes colour.
+
+`tests/smoke/panels.spec.ts` is new and comes from that site. It is red without `inert`, and it also goes to frame 6 and focuses a link there, so a frame left inert for good would fail too.
+
+## 2026-12-28 — The links beside CALL 988 and CALL 211 are readable too (`claude/issue-cleanup-16-links`, into `staging`)
+
+"text or chat 988" and "Go to 211LA.org" had the colours the CALL labels had before 12-26: `light-pink` on `masthead-pink`, 1.72:1, and 2.92:1 under the pointer. They now take the same pair, `dark-pink` #76062e (8.16:1) and `night` #001855 on hover (11.87:1). They were left alone on 12-26 because the operator's answer, "Only the crisis buttons", was to a question that did not name them. Asked about them by name, he said "Darken them too" (reddoor-workspace `decisions/2026-12-26-2014-la-sites-links-beside-crisis-buttons.md`). The same change is on reddoorla/la-homelessness-initiative.
+
+`tests/smoke/help-modal.spec.ts` now checks all four links. The fade on these two runs on the link and not on the label inside it, so the test's wait covers the whole link; waiting on the label alone could have read the colour before a hover had changed it.
