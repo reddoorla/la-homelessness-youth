@@ -146,3 +146,9 @@ Mutations, each put back and seen red: 988's old resting colour and 211's old ho
 All six home-page frames are in the page at once, five of them moved off-screen by a transform, and a moved element keeps its place in the tab order. So Tab on frame 1 went through every link and button of the other five, with nothing to show where focus was. `Panel.svelte` now sets `inert` on every frame but the current one: the change reddoorla/la-homelessness-initiative#124 made for its #75, which this copy of the component had not had. Nothing moves or changes colour.
 
 `tests/smoke/panels.spec.ts` is new and comes from that site. It is red without `inert`, and it also goes to frame 6 and focuses a link there, so a frame left inert for good would fail too.
+
+## 2026-12-28 — The links beside CALL 988 and CALL 211 are readable too (`claude/issue-cleanup-16-links`, into `staging`)
+
+"text or chat 988" and "Go to 211LA.org" had the colours the CALL labels had before 12-26: `light-pink` on `masthead-pink`, 1.72:1, and 2.92:1 under the pointer. They now take the same pair, `dark-pink` #76062e (8.16:1) and `night` #001855 on hover (11.87:1). They were left alone on 12-26 because the operator's answer, "Only the crisis buttons", was to a question that did not name them. Asked about them by name, he said "Darken them too" (reddoor-workspace `decisions/2026-12-26-2014-la-sites-links-beside-crisis-buttons.md`). The same change is on reddoorla/la-homelessness-initiative.
+
+`tests/smoke/help-modal.spec.ts` now checks all four links. The fade on these two runs on the link and not on the label inside it, so the test's wait covers the whole link; waiting on the label alone could have read the colour before a hover had changed it.

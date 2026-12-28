@@ -822,7 +822,7 @@
           <a
             target="_blank"
             href="https://988lifeline.org/chat/"
-            class="bump text-light-pink hover:text-pink flex flex-row gap-3"
+            class="bump text-dark-pink hover:text-night flex flex-row gap-3"
           >
             <div class="btn-text">text or chat 988</div>
             <svg class="w-16" viewBox="0 0 150 31" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -855,7 +855,7 @@
           <a
             target="_blank"
             href="https://211la.org/"
-            class="bump text-light-pink hover:text-pink flex flex-row gap-3"
+            class="bump text-dark-pink hover:text-night flex flex-row gap-3"
           >
             <div class="btn-text">Go to 211LA.org</div>
             <svg class="w-16" viewBox="0 0 150 31" fill="none" xmlns="http://www.w3.org/2000/svg">
