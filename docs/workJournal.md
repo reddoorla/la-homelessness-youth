@@ -152,3 +152,11 @@ All six home-page frames are in the page at once, five of them moved off-screen 
 "text or chat 988" and "Go to 211LA.org" had the colours the CALL labels had before 12-26: `light-pink` on `masthead-pink`, 1.72:1, and 2.92:1 under the pointer. They now take the same pair, `dark-pink` #76062e (8.16:1) and `night` #001855 on hover (11.87:1). They were left alone on 12-26 because the operator's answer, "Only the crisis buttons", was to a question that did not name them. Asked about them by name, he said "Darken them too" (reddoor-workspace `decisions/2026-12-26-2014-la-sites-links-beside-crisis-buttons.md`). The same change is on reddoorla/la-homelessness-initiative.
 
 `tests/smoke/help-modal.spec.ts` now checks all four links. The fade on these two runs on the link and not on the label inside it, so the test's wait covers the whole link; waiting on the label alone could have read the colour before a hover had changed it.
+
+## 2027-01-01 — The fleet's current tools, configs and gate (`chore/tools-0127-and-gate`, into `staging`)
+
+`@reddoorla/maintenance` goes from 0.107.0 to 0.127.0, twenty releases, held by Renovate for a person because the contact form runs on it. What the form sends and answers is covered by `contact-form-e2e.spec.ts`, which passes unchanged. No page changes: the site uses the package for its form endpoint and its build, lint and test settings.
+
+`main-gate.yml` is the current shared template, which retries a failed GitHub read and names it when it gives up (reddoorla/reddoor-maintenance#1897). `.prettierrc.json`, `.gitignore` and a new `lighthouserc.json` match the shared versions, so the weekly drift sweep finds nothing here (reddoorla/reddoor-maintenance#1007). Dropping the old `*.svelte` override from the Prettier file reformats nothing.
+
+Two majors stay behind by earlier decisions: TypeScript 7, which the toolchain rejected when it was tried in November, and `@types/node` 26, which follows the Node version the site runs on.
