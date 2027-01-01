@@ -17,3 +17,11 @@ vite.config.ts.timestamp-*
 /playwright-report
 /.reddoor-a11y
 .reddoor-a11y-spec-*/
+
+# canonical entries from @reddoorla/maintenance sync-configs
+dist/
+coverage/
+.vitest-cache/
+.lighthouseci/
+.tsbuildinfo
+*.log
