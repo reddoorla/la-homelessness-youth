@@ -155,8 +155,8 @@ All six home-page frames are in the page at once, five of them moved off-screen 
 
 ## 2027-01-01 — The fleet's current tools, configs and gate (`chore/tools-0127-and-gate`, into `staging`)
 
-`@reddoorla/maintenance` goes from 0.107.0 to 0.127.0, twenty releases, held by Renovate for a person because the contact form runs on it. What the form sends and answers is covered by `contact-form-e2e.spec.ts`, which passes unchanged. No page changes: the site uses the package for its form endpoint and its build, lint and test settings.
+`@reddoorla/maintenance` goes from 0.107.0 to 0.127.0, held by Renovate for a person because the contact form runs on it. What the form sends and answers is covered by `contact-form-e2e.spec.ts`, which passes unchanged. No page changes: the site uses the package for its form endpoint and its build, lint and test settings.
 
-`main-gate.yml` is the current shared template, which retries a failed GitHub read and names it when it gives up (reddoorla/reddoor-maintenance#1897). `.prettierrc.json`, `.gitignore` and a new `lighthouserc.json` match the shared versions, so the weekly drift sweep finds nothing here (reddoorla/reddoor-maintenance#1007). Dropping the old `*.svelte` override from the Prettier file reformats nothing.
+`main-gate.yml` is the current shared template, which no longer retries a failure that waiting cannot fix, such as a missing sign-in (reddoorla/reddoor-maintenance#1897). `.prettierrc.json`, `.gitignore` and a new `lighthouserc.json` match the shared versions, so the weekly drift sweep finds nothing here (reddoorla/reddoor-maintenance#1007). Dropping the old `*.svelte` override from the Prettier file reformats nothing.
 
 Two majors stay behind by earlier decisions: TypeScript 7, which the toolchain rejected when it was tried in November, and `@types/node` 26, which follows the Node version the site runs on.
